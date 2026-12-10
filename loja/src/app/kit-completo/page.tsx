@@ -52,7 +52,7 @@ const INCLUDED = [
 
 const STEPS = [
   { title: 'Limpe', text: 'Passe a escova de aço com a furadeira ao redor do parafuso. Superfície limpa, PU que gruda.', image: '/img/kit/limpando.jpg' },
-  { title: 'Encha', text: 'Com a pistola e o bico injetor, encha a cavidade do protetor com PU.', image: '/img/kit/aplicando-pu.jpg' },
+  { title: 'Encha', text: 'Com a pistola e o bico injetor, encha a cavidade do protetor com PU, do jeito que o Veimar, criador da Veipar, faz.', image: '/img/kit/veimar-pu.jpg', alt: 'Veimar Alves, criador da Veipar, aplicando PU com a pistola no telhado' },
   { title: 'Encaixe', text: 'Coloque o protetor sobre o parafuso e dê uma leve girada para espalhar o PU e vedar.', image: '/img/kit/instalando.jpg' },
   { title: 'Pronto', text: 'Parafuso coberto e vedado, com a borracha protegida do sol e da chuva.', image: '/img/kit/resultado.jpg' },
 ]
@@ -179,7 +179,7 @@ export default function KitCompletoPage() {
             <Reveal key={s.title} delay={i * 0.1}>
               <li className="h-full overflow-hidden rounded-[var(--radius-card)] bg-surface shadow-soft">
                 <div className="relative aspect-square">
-                  <Image src={s.image} alt={s.title} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
+                  <Image src={s.image} alt={s.alt ?? s.title} fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover" />
                   <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white font-display text-lg font-extrabold text-royal shadow-lift">
                     {i + 1}
                   </span>
