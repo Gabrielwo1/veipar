@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
       // Pacotes de 500 e 2.500 tinham endereços errados na Shopify (renomeados em nov/2026); links antigos e anúncios ainda usam.
       { source: '/products/protetor-de-parafuso-de-telha-100-pecas', destination: '/products/protetor-de-parafuso-de-telha-500-pecas', permanent: true },
       { source: '/products/protetor-de-parafuso-de-telha-2500-pecas-copia', destination: '/products/protetor-de-parafuso-de-telha-2500-pecas', permanent: true },
+      // O kit completo tem um link por kit; /kit-completo (com os dois) saiu do ar e manda para o de 1000.
+      { source: '/kit-completo', destination: '/kit-completo/1000', permanent: false },
       { source: '/search', destination: '/collections/colecao-veipar', permanent: false },
       { source: '/blogs/:path*', destination: '/', permanent: true },
       { source: '/pages/contact', destination: 'https://wa.me/5546991233498', permanent: false },

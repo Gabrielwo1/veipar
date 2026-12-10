@@ -2,7 +2,6 @@ import Image from 'next/image'
 import { Suspense } from 'react'
 import { PatentStrip } from '@/components/home/patent-banner'
 import { SectionTitle } from '@/components/home/section-title'
-import Link from 'next/link'
 import { KitPicker, type KitOption } from '@/components/kit/kit-picker'
 import { IconPlus, IconWhatsApp } from '@/components/ui/icons'
 import { Reveal } from '@/components/ui/reveal'
@@ -10,15 +9,17 @@ import { whatsappLink } from '@/lib/brand'
 import { getProduct } from '@/lib/shopify'
 
 // Produtos da Shopify por trás de cada kit. Preço, estoque e variante vêm de lá.
-export const KITS: Omit<KitOption, 'product'>[] = [
+type Kit = Omit<KitOption, 'product'>
+
+export const KITS: Kit[] = [
   { handle: 'kit-completo-500-pecas', pieces: 500, pu: 5, bicos: 1, image: '/img/kit/kit-500.jpg' },
   { handle: 'kit-completo-1000-pecas', pieces: 1000, pu: 10, bicos: 2, image: '/img/kit/kit-1000.jpg', badge: 'Mais completo' },
 ]
 
-const included = (one?: Omit<KitOption, 'product'>) => [
+const included = (one: Kit) => [
   {
     title: 'Protetores Veipar',
-    tag: one ? `${one.pieces} peças` : '500 ou 1000 peças',
+    tag: `${one.pieces} peças`,
     text: 'A tampa de aço Galvalume AZ 150 que cobre a cabeça do parafuso e protege a borracha de vedação do sol e da chuva. Tem cavidade na aba que guarda o PU.',
   },
   {
@@ -28,7 +29,7 @@ const included = (one?: Omit<KitOption, 'product'>) => [
   },
   {
     title: 'Tubos de PU',
-    tag: one ? `${one.pu} tubos` : '5 ou 10 tubos',
+    tag: `${one.pu} tubos`,
     text: 'O selante de poliuretano que cola o protetor no telhado e veda a volta do parafuso.',
   },
   {
@@ -38,7 +39,7 @@ const included = (one?: Omit<KitOption, 'product'>) => [
   },
   {
     title: 'Bico injetor Veipar',
-    tag: one && one.bicos > 1 ? `${one.bicos} de brinde` : 'De brinde',
+    tag: one.bicos > 1 ? `${one.bicos} de brinde` : 'De brinde',
     text: 'Patenteado e feito para o protetor: rosqueia no tubo e enche a cavidade da tampa de forma rápida e por igual.',
   },
 ]
@@ -50,7 +51,7 @@ const STEPS = [
   { title: 'Pronto', text: 'Parafuso coberto e vedado, com a borracha protegida do sol e da chuva.', image: '/img/kit/resultado.jpg' },
 ]
 
-const questions = (one?: Omit<KitOption, 'product'>) => [
+const questions = (one: Kit) => [
   {
     q: 'Preciso comprar mais alguma coisa?',
     a: 'Para colar e vedar, não: protetores, pistola, PU, escova e bico injetor vêm no kit. A única ferramenta que você usa da sua casa é uma furadeira, para girar a escova de aço.',
@@ -60,12 +61,8 @@ const questions = (one?: Omit<KitOption, 'product'>) => [
     a: 'O protetor do kit é para telha metálica trapezoidal de aço. Se a sua telha for ondulada ou se ficou em dúvida, mande uma foto no WhatsApp que a gente confirma.',
   },
   {
-    q: one ? `${one.pieces} peças dão para o meu telhado?` : 'Kit de 500 ou de 1000?',
-    a: `Vai um protetor em cada parafuso. Conte (ou estime) quantos parafusos tem o seu telhado e escolha o kit que cobre essa quantidade. ${
-      one?.pieces === 500
-        ? 'Se passar de 500, veja o kit de 1000 peças.'
-        : 'Para telhados grandes, obras e revenda, o kit de 1000 é o mais indicado.'
-    }`,
+    q: `${one.pieces} peças dão para o meu telhado?`,
+    a: `Vai um protetor em cada parafuso. Conte (ou estime) quantos parafusos tem o seu telhado: este kit cobre até ${one.pieces}. Ficou em dúvida? Chame no WhatsApp que a gente ajuda a calcular.`,
   },
   {
     q: 'É difícil de instalar?',
@@ -77,21 +74,11 @@ const questions = (one?: Omit<KitOption, 'product'>) => [
   },
 ]
 
-async function Picker({ list, other }: { list: Omit<KitOption, 'product'>[]; other?: Omit<KitOption, 'product'> }) {
-  const products = await Promise.all(list.map((k) => getProduct(k.handle)))
-  const kits = list.map((k, i) => {
-    const p = products[i]
-    return { ...k, product: p ? { title: p.title, options: p.options, variants: p.variants, images: p.images.nodes } : null }
-  })
-  return (
-    <KitPicker
-      kits={kits}
-      swap={other && { href: kitHref(other.pieces), label: `Prefere o kit de ${other.pieces} peças? Ver o kit ${other.pieces}` }}
-    />
-  )
+async function Picker({ kit }: { kit: Kit }) {
+  const p = await getProduct(kit.handle)
+  const product = p ? { title: p.title, options: p.options, variants: p.variants, images: p.images.nodes } : null
+  return <KitPicker kits={[{ ...kit, product }]} />
 }
-
-export const kitHref = (pieces: number) => `/kit-completo/${pieces}`
 
 const Tick = () => (
   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-royal text-white">
@@ -101,17 +88,14 @@ const Tick = () => (
   </span>
 )
 
-// Landing do kit completo. Com `pieces`, mostra só aquele kit (um link por produto);
-// sem, mostra os dois para escolher.
-export function KitLanding({ pieces }: { pieces?: number }) {
-  const one = KITS.find((k) => k.pieces === pieces)
-  const list = one ? [one] : KITS
-  const other = one && KITS.find((k) => k !== one)
+// Landing de um kit completo: cada kit tem o seu link, sem levar para o outro.
+export function KitLanding({ pieces }: { pieces: 500 | 1000 }) {
+  const one = KITS.find((k) => k.pieces === pieces)!
   return (
     <>
       <section id="topo" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-4 md:pt-10">
         <Suspense fallback={<div className="h-[80svh] animate-pulse rounded-[2rem] bg-white" />}>
-          <Picker list={list} other={other} />
+          <Picker kit={one} />
         </Suspense>
       </section>
 
@@ -152,7 +136,7 @@ export function KitLanding({ pieces }: { pieces?: number }) {
 
       {/* O que vem no kit */}
       <section className="mx-auto max-w-7xl px-4 pt-24">
-        <SectionTitle center eyebrow="O que vem na caixa" title="Cada peça tem uma função" text={`Cinco itens que trabalham juntos, do parafuso sujo ao telhado vedado.${one ? ` Tudo isso no kit de ${one.pieces} peças.` : ''}`} />
+        <SectionTitle center eyebrow="O que vem na caixa" title="Cada peça tem uma função" text={`Cinco itens que trabalham juntos, do parafuso sujo ao telhado vedado. Tudo isso no kit de ${one.pieces} peças.`} />
         <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
           <Reveal>
             <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] bg-ice shadow-soft">
@@ -238,13 +222,8 @@ export function KitLanding({ pieces }: { pieces?: number }) {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-cyan">Faça você mesmo</p>
           <h2 className="mx-auto mt-2 max-w-2xl font-display text-3xl font-extrabold md:text-5xl">Seu telhado vedado, com tudo numa caixa só</h2>
           <a href="#topo" className="btn-shine mt-8 inline-flex items-center gap-2 rounded-full bg-cyan px-8 py-4 font-semibold text-navy transition hover:bg-white">
-            {one ? `Comprar o kit ${one.pieces} peças` : 'Escolher meu kit'}
+            Comprar o kit {one.pieces} peças
           </a>
-          {other && (
-            <Link href={kitHref(other.pieces)} className="mt-4 block text-sm font-semibold text-white/70 underline-offset-4 hover:underline">
-              Ver o kit de {other.pieces} peças
-            </Link>
-          )}
         </div>
       </section>
     </>

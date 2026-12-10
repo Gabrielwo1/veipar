@@ -1,7 +1,6 @@
 'use client'
 
 import Image from 'next/image'
-import Link from 'next/link'
 import { useState } from 'react'
 import { AddToCart } from '@/components/add-to-cart'
 import { IconWhatsApp } from '@/components/ui/icons'
@@ -120,7 +119,7 @@ function Gallery({ kit }: { kit: KitOption }) {
 
 // Topo da landing no formato de página de produto: galeria à esquerda (só no computador);
 // título, as duas opções e o bloco de compra à direita.
-export function KitPicker({ kits, swap }: { kits: KitOption[]; swap?: { href: string; label: string } }) {
+export function KitPicker({ kits }: { kits: KitOption[] }) {
   const single = kits.length === 1
   const [handle, setHandle] = useState(kits[kits.length - 1].handle)
   const kit = kits.find((k) => k.handle === handle) ?? kits[0]
@@ -163,11 +162,6 @@ export function KitPicker({ kits, swap }: { kits: KitOption[]; swap?: { href: st
               <OptionCard key={k.handle} kit={k} selected={k.handle === handle} onSelect={() => setHandle(k.handle)} />
             ))}
           </div>
-          {swap && (
-            <Link href={swap.href} className="mt-3 text-center text-sm font-semibold text-royal underline-offset-4 hover:underline md:text-left">
-              {swap.label} →
-            </Link>
-          )}
           <a href="#comprar" className={`mt-auto ${single ? 'hidden' : 'flex'} items-center justify-center gap-1 pt-4 text-xs font-semibold text-muted md:hidden`}>
             Role para ver o frete e os detalhes <span aria-hidden>↓</span>
           </a>
