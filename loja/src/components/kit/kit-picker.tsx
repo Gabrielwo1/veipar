@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useState } from 'react'
 import { AddToCart } from '@/components/add-to-cart'
 import { IconWhatsApp } from '@/components/ui/icons'
@@ -119,7 +120,8 @@ function Gallery({ kit }: { kit: KitOption }) {
 
 // Topo da landing no formato de página de produto: galeria à esquerda (só no computador);
 // título, as duas opções e o bloco de compra à direita.
-export function KitPicker({ kits }: { kits: KitOption[] }) {
+export function KitPicker({ kits, swap }: { kits: KitOption[]; swap?: { href: string; label: string } }) {
+  const single = kits.length === 1
   const [handle, setHandle] = useState(kits[kits.length - 1].handle)
   const kit = kits.find((k) => k.handle === handle) ?? kits[0]
 
@@ -133,7 +135,7 @@ export function KitPicker({ kits }: { kits: KitOption[] }) {
 
       <div>
         {/* No celular este bloco ocupa a primeira tela inteira, com as duas opções à vista. */}
-        <div className="flex min-h-[calc(100svh-8rem)] flex-col md:min-h-0">
+        <div className={`flex flex-col md:min-h-0 ${single ? '' : 'min-h-[calc(100svh-8rem)]'}`}>
           <div className="flex flex-wrap items-center gap-2">
             <span className="-skew-x-6 bg-royal px-3 py-1 font-display text-xs font-extrabold uppercase italic tracking-wide text-white">
               Faça você mesmo
@@ -141,19 +143,32 @@ export function KitPicker({ kits }: { kits: KitOption[] }) {
             <span className="rounded-full bg-ice px-3 py-1 text-xs font-semibold text-royal">Patenteado · 100% original</span>
           </div>
           <h1 className="mt-3 font-display text-[1.9rem] font-extrabold leading-[1.05] tracking-tight md:text-5xl">
-            Kit completo para <span className="text-royal">vedar os parafusos</span> do seu telhado
+            {single ? (
+              <>
+                Kit completo <span className="text-royal">{kits[0].pieces} peças</span> para vedar o seu telhado
+              </>
+            ) : (
+              <>
+                Kit completo para <span className="text-royal">vedar os parafusos</span> do seu telhado
+              </>
+            )}
           </h1>
           <p className="mt-2.5 text-[15px] leading-snug text-muted md:mt-4 md:text-lg">
             Protetores Veipar, pistola, PU, escova de aço e bico injetor de brinde. Chega tudo numa caixa: é só abrir e instalar.
           </p>
 
-          <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-navy">Escolha o seu kit</p>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-navy">{single ? 'O seu kit' : 'Escolha o seu kit'}</p>
           <div role="radiogroup" aria-label="Escolha o seu kit" className="mt-3 flex flex-col gap-3.5">
             {kits.map((k) => (
               <OptionCard key={k.handle} kit={k} selected={k.handle === handle} onSelect={() => setHandle(k.handle)} />
             ))}
           </div>
-          <a href="#comprar" className="mt-auto flex items-center justify-center gap-1 pt-4 text-xs font-semibold text-muted md:hidden">
+          {swap && (
+            <Link href={swap.href} className="mt-3 text-center text-sm font-semibold text-royal underline-offset-4 hover:underline md:text-left">
+              {swap.label} →
+            </Link>
+          )}
+          <a href="#comprar" className={`mt-auto ${single ? 'hidden' : 'flex'} items-center justify-center gap-1 pt-4 text-xs font-semibold text-muted md:hidden`}>
             Role para ver o frete e os detalhes <span aria-hidden>↓</span>
           </a>
         </div>
